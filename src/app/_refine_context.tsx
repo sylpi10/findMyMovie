@@ -8,6 +8,7 @@ import routerProvider from "@refinedev/nextjs-router";
 
 import { authProviderClient } from "@providers/auth-provider/auth-provider.client";
 import { dataProvider } from "@providers/data-provider";
+import { i18nProvider } from "@providers/i18n-provider";
 import { useNotificationProvider } from "@/components/refine-ui/notification/use-notification-provider";
 import { Toaster } from "@/components/refine-ui/notification/toaster";
 import { ThemeProvider } from "@/components/refine-ui/theme/theme-provider";
@@ -25,6 +26,7 @@ export const RefineContext = ({ children }: RefineContextProps) => {
         <Refine
           authProvider={authProviderClient}
           dataProvider={dataProvider}
+          i18nProvider={i18nProvider}
           notificationProvider={notificationProvider}
           routerProvider={routerProvider}
           resources={[
@@ -45,6 +47,7 @@ export const RefineContext = ({ children }: RefineContextProps) => {
           options={{
             syncWithLocation: true,
             warnWhenUnsavedChanges: true,
+            title: { text: "findMyMovie · admin" },
           }}
         >
           {children}

@@ -65,19 +65,19 @@ export const ForgotPasswordForm = () => {
               "font-semibold"
             )}
           >
-            Forgot password
+            Mot de passe oublié
           </CardTitle>
           <CardDescription
             className={cn("text-muted-foreground", "font-medium")}
           >
-            Enter your email to change your password.
+            Saisissez votre e-mail pour réinitialiser votre mot de passe.
           </CardDescription>
         </CardHeader>
 
         <CardContent className={cn("px-0")}>
           <form onSubmit={handleForgotPassword}>
             <div className={cn("flex", "flex-col", "gap-2")}>
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">E-mail</Label>
               <div className={cn("flex", "gap-2")}>
                 <Input
                   id="email"
@@ -97,7 +97,7 @@ export const ForgotPasswordForm = () => {
                     "px-6"
                   )}
                 >
-                  Send
+                  Envoyer
                 </Button>
               </div>
             </div>
@@ -117,7 +117,7 @@ export const ForgotPasswordForm = () => {
               )}
             >
               <ArrowLeft className={cn("w-4", "h-4")} />
-              <span>Back</span>
+              <span>Retour</span>
             </Link>
           </div>
         </CardContent>

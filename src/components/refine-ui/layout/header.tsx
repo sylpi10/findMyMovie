@@ -141,7 +141,7 @@ const UserDropdown = () => {
             className={cn("text-destructive", "hover:text-destructive")}
           />
           <span className={cn("text-destructive", "hover:text-destructive")}>
-            {isLoggingOut ? "Logging out..." : "Logout"}
+            {isLoggingOut ? "Déconnexion…" : "Déconnexion"}
           </span>
         </DropdownMenuItem>
       </DropdownMenuContent>
