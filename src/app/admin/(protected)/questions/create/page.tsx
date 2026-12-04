@@ -11,6 +11,9 @@ export default function QuestionCreate() {
     <CreateView>
       <CreateViewHeader title="Nouvelle question" />
       <QuestionForm />
+      <p className="text-muted-foreground text-sm">
+        Enregistrez la question pour ajouter des réponses.
+      </p>
     </CreateView>
   );
 }

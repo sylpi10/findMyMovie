@@ -10,10 +10,10 @@ import {
   ListViewHeader,
 } from "@/components/refine-ui/views/list-view";
 import { EditButton } from "@/components/refine-ui/buttons/edit";
-import { DeleteButton } from "@/components/refine-ui/buttons/delete";
 import { Badge } from "@/components/ui/badge";
 
 import { KIND_LABELS, type Question } from "./_components/types";
+import { ActiveSwitch } from "./_components/active-switch";
 
 export default function QuestionList() {
   const columns = React.useMemo(() => {
@@ -55,24 +55,24 @@ export default function QuestionList() {
       }),
       columnHelper.accessor("active", {
         id: "active",
-        header: "Statut",
+        header: "Active",
         enableSorting: false,
-        cell: ({ getValue }) =>
-          getValue() ? (
-            <Badge>Active</Badge>
-          ) : (
-            <Badge variant="secondary">Inactive</Badge>
-          ),
+        size: 90,
+        cell: ({ row }) => (
+          <ActiveSwitch
+            questionId={row.original.id}
+            active={row.original.active}
+          />
+        ),
       }),
       columnHelper.display({
         id: "actions",
         header: "Actions",
         enableSorting: false,
-        size: 200,
+        size: 120,
         cell: ({ row }) => (
           <div className="flex gap-2">
             <EditButton recordItemId={row.original.id} size="sm" />
-            <DeleteButton recordItemId={row.original.id} size="sm" />
           </div>
         ),
       }),

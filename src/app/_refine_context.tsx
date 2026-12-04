@@ -33,7 +33,13 @@ export const RefineContext = ({ children }: RefineContextProps) => {
               list: "/admin/questions",
               create: "/admin/questions/create",
               edit: "/admin/questions/edit/:id",
-              meta: { label: "Questions", canDelete: true },
+              meta: { label: "Questions", canDelete: false },
+            },
+            {
+              // No routes: answers are edited inside the question edit page,
+              // so they don't appear in the sidebar.
+              name: "answers",
+              meta: { label: "Réponses" },
             },
           ]}
           options={{

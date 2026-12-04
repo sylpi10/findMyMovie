@@ -1,4 +1,4 @@
-# findMyMovie
+# findMyMOvie
 
 Public questionnaire that suggests films based on the viewer's situation (who with, mood, time available, streaming services…), plus a back-office to tune the recommendation rules.
 
@@ -14,7 +14,10 @@ Public questionnaire that suggests films based on the viewer's situation (who wi
 
 - `app/(public)/`: questionnaire and results. No Refine, no login. Server Components by default.
 - `app/admin/`: Refine back-office, protected by Supabase Auth.
-- Refine resources: `films`, `questions`, `answers` (routes prefixed with `/admin`). `film_answers` is the join table, edited from the film form (checkboxes grouped by question), not as its own resource.
+- Refine resources with their own pages: `films`, `questions` (routes prefixed with `/admin`).
+- `answers` are edited inside the question edit page (no own routes, not in the menu).
+- `film_answers` is the join table, edited from the film form (checkboxes grouped by question), not as its own resource.
+- Questions are never deleted from the list (cascade would wipe answers and film tags). Instead, the questions list shows an inline `active` switch that saves on click (replaces the status badge); the switch also stays in the edit form.
 - Reference SQL schema: `supabase/schema.sql`. Do not change the schema without asking me.
 
 ## Data model
