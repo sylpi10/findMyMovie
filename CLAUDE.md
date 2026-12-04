@@ -1,4 +1,4 @@
-# trouvemoiunfilm
+# findMyMovie
 
 Public questionnaire that suggests films based on the viewer's situation (who with, mood, time available, streaming services…), plus a back-office to tune the recommendation rules.
 
@@ -31,6 +31,11 @@ Public questionnaire that suggests films based on the viewer's situation (who wi
 - Never touch `.env*` files or hardcode keys. The Supabase secret key (service_role) is never used client-side.
 - User-facing text must exist in French and English (no hardcoded single-language strings on the public side). French is the default locale.
 - Never present made-up data as real.
+
+## Git
+
+- Run `git status` (and `git diff --stat` if there are changes) before answering a question about the project state or giving a progress summary.
+- Never commit, push, stash, reset or create branches. Commits are always done by me. When a task is done, suggest a commit message instead.
 
 ## Commands
 
