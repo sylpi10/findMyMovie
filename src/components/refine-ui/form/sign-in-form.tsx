@@ -8,7 +8,6 @@ import { useLogin, useRefineOptions, useLink } from "@refinedev/core";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Card,
   CardContent,
@@ -22,7 +21,6 @@ import { InputPassword } from "@/components/refine-ui/form/input-password";
 import { cn } from "@/lib/utils";
 
 export const SignInForm = () => {
-  const [rememberMe, setRememberMe] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -110,22 +108,12 @@ export const SignInForm = () => {
 
             <div
               className={cn(
-                "flex items-center justify-between",
+                "flex items-center justify-end",
                 "flex-wrap",
                 "gap-2",
                 "mt-4"
               )}
             >
-              <div className={cn("flex items-center", "space-x-2")}>
-                <Checkbox
-                  id="remember"
-                  checked={rememberMe}
-                  onCheckedChange={(checked) =>
-                    setRememberMe(checked === "indeterminate" ? false : checked)
-                  }
-                />
-                <Label htmlFor="remember">Se souvenir de moi</Label>
-              </div>
               <Link
                 to="/admin/forgot-password"
                 className={cn(

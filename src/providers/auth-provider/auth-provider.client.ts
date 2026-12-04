@@ -87,6 +87,45 @@ export const authProviderClient: AuthProvider = {
       },
     };
   },
+  forgotPassword: async ({ email }) => {
+    // The email link goes through /admin/auth/callback, which exchanges the
+    // one-time code for a session, then sends the user to /admin/update-password.
+    const redirectTo = `${window.location.origin}/admin/auth/callback?next=/admin/update-password`;
+
+    const { error } = await supabaseBrowserClient.auth.resetPasswordForEmail(
+      email,
+      { redirectTo }
+    );
+
+    if (error) {
+      return { success: false, error };
+    }
+
+    return {
+      success: true,
+      successNotification: {
+        message: "E-mail envoyé",
+        description:
+          "Si un compte existe pour cette adresse, vous allez recevoir un lien de réinitialisation.",
+      },
+    };
+  },
+  updatePassword: async ({ password }) => {
+    const { error } = await supabaseBrowserClient.auth.updateUser({ password });
+
+    if (error) {
+      return { success: false, error };
+    }
+
+    return {
+      success: true,
+      redirectTo: "/admin",
+      successNotification: {
+        message: "Mot de passe modifié",
+        description: "Votre nouveau mot de passe est enregistré.",
+      },
+    };
+  },
   check: async () => {
     const { data, error } = await supabaseBrowserClient.auth.getUser();
     const { user } = data;
