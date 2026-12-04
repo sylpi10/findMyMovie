@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import React, { Suspense } from "react";
+import React from "react";
 import "@/app/globals.css";
 
 export const metadata: Metadata = {
-  title: "Next",
-  description: "Next app",
+  title: "findMyMovie",
   icons: {
     icon: "/favicon.ico",
   },
@@ -18,7 +17,7 @@ export default async function RootLayout({
   return (
     <html lang="fr">
       <body>
-        <Suspense>{children}</Suspense>
+        {children}
       </body>
     </html>
   );

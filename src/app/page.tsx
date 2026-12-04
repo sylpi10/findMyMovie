@@ -1,11 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
+import { defaultLocale } from "@/i18n/config";
 
-import { Suspense } from "react";
-
-export default function IndexPage() {
-  return (
-    <Suspense>
-      <h1>Next app</h1>
-    </Suspense>
-  );
+export default function RootPage() {
+  redirect(`/${defaultLocale}`);
 }

@@ -50,7 +50,17 @@ function yearOf(releaseDate?: string): number | null {
   return Number.isNaN(year) ? null : year;
 }
 
-async function tmdbFetch<T>(path: string, params: Record<string, string> = {}): Promise<T> {
+type FetchOptions = {
+  language?: string;
+  /** Seconds to cache the response (Next data cache). Default: no cache. */
+  revalidate?: number;
+};
+
+async function tmdbFetch<T>(
+  path: string,
+  params: Record<string, string> = {},
+  { language = LANGUAGE, revalidate }: FetchOptions = {}
+): Promise<T> {
   const token = process.env.TMDB_READ_ACCESS_TOKEN;
   if (!token) {
     throw new TmdbError(
@@ -60,13 +70,13 @@ async function tmdbFetch<T>(path: string, params: Record<string, string> = {}): 
   }
 
   const url = new URL(`${TMDB_API}${path}`);
-  for (const [key, value] of Object.entries({ language: LANGUAGE, ...params })) {
+  for (const [key, value] of Object.entries({ language, ...params })) {
     url.searchParams.set(key, value);
   }
 
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}`, accept: "application/json" },
-    cache: "no-store",
+    ...(revalidate ? { next: { revalidate } } : { cache: "no-store" as const }),
   });
 
   if (res.status === 401) {
@@ -104,6 +114,28 @@ export async function getMovie(tmdbId: number): Promise<TmdbMovie> {
     year: yearOf(m.release_date),
     // TMDB uses 0 when the runtime is unknown
     runtime: m.runtime ? m.runtime : null,
+    poster_path: m.poster_path,
+  };
+}
+
+export type LocalizedMovie = {
+  title: string;
+  overview: string;
+  poster_path: string | null;
+};
+
+/**
+ * Public display data in the visitor's language (e.g. "fr-FR", "en-US"),
+ * cached 24 h. Throws TmdbError on failure: callers fall back to DB data.
+ */
+export async function getLocalizedMovie(
+  tmdbId: number,
+  language: string
+): Promise<LocalizedMovie> {
+  const m = await tmdbFetch<RawMovie>(`/movie/${tmdbId}`, {}, { language, revalidate: 86400 });
+  return {
+    title: m.title,
+    overview: m.overview ?? "",
     poster_path: m.poster_path,
   };
 }
