@@ -27,7 +27,15 @@ export const RefineContext = ({ children }: RefineContextProps) => {
           dataProvider={dataProvider}
           notificationProvider={notificationProvider}
           routerProvider={routerProvider}
-          resources={[]}
+          resources={[
+            {
+              name: "questions",
+              list: "/admin/questions",
+              create: "/admin/questions/create",
+              edit: "/admin/questions/edit/:id",
+              meta: { label: "Questions", canDelete: true },
+            },
+          ]}
           options={{
             syncWithLocation: true,
             warnWhenUnsavedChanges: true,

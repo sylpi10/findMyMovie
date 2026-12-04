@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+
 export default function AdminHomePage() {
-  return <h1 className="text-2xl font-semibold">Back-office</h1>;
+  redirect("/admin/questions");
 }
