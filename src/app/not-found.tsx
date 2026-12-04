@@ -1,15 +1,14 @@
-"use client";
-
-import { Suspense } from "react";
-import { ErrorComponent } from "@/components/refine-ui/layout/error-component";
-import { Authenticated } from "@refinedev/core";
+import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <Suspense>
-      <Authenticated key="not-found">
-        <ErrorComponent />
-      </Authenticated>
-    </Suspense>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4">
+      <h1 className="text-4xl font-bold">404</h1>
+      <p lang="fr">Page introuvable</p>
+      <p lang="en">Page not found</p>
+      <Link href="/" className="underline">
+        ← trouvemoiunfilm
+      </Link>
+    </main>
   );
 }

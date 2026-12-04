@@ -1,15 +1,15 @@
-import { ForgotPasswordForm } from "@/components/refine-ui/form/forgot-password-form";
+import { SignUpForm } from "@/components/refine-ui/form/sign-up-form";
 import { authProviderServer } from "@providers/auth-provider/auth-provider.server";
 import { redirect } from "next/navigation";
 
-export default async function ForgotPassword() {
+export default async function Register() {
   const data = await getData();
 
   if (data.authenticated) {
-    redirect(data?.redirectTo || "/");
+    redirect(data?.redirectTo || "/admin");
   }
 
-  return <ForgotPasswordForm />;
+  return <SignUpForm />;
 }
 
 async function getData() {

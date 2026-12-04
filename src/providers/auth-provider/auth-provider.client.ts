@@ -24,7 +24,7 @@ export const authProviderClient: AuthProvider = {
 
       return {
         success: true,
-        redirectTo: "/",
+        redirectTo: "/admin",
       };
     }
 
@@ -49,7 +49,7 @@ export const authProviderClient: AuthProvider = {
 
     return {
       success: true,
-      redirectTo: "/login",
+      redirectTo: "/admin/login",
     };
   },
   register: async ({ email, password }) => {
@@ -69,7 +69,7 @@ export const authProviderClient: AuthProvider = {
       if (data) {
         return {
           success: true,
-          redirectTo: "/",
+          redirectTo: "/admin",
         };
       }
     } catch (error: any) {
@@ -94,7 +94,7 @@ export const authProviderClient: AuthProvider = {
     if (error) {
       return {
         authenticated: false,
-        redirectTo: "/login",
+        redirectTo: "/admin/login",
         logout: true,
       };
     }
@@ -107,7 +107,7 @@ export const authProviderClient: AuthProvider = {
 
     return {
       authenticated: false,
-      redirectTo: "/login",
+      redirectTo: "/admin/login",
     };
   },
   getPermissions: async () => {

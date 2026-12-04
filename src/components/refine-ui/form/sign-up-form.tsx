@@ -226,7 +226,7 @@ export const SignUpForm = () => {
               Have an account?{" "}
             </span>
             <Link
-              to="/login"
+              to="/admin/login"
               className={cn(
                 "text-blue-600",
                 "dark:text-blue-400",

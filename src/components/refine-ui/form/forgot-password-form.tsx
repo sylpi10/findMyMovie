@@ -105,7 +105,7 @@ export const ForgotPasswordForm = () => {
 
           <div className={cn("mt-8")}>
             <Link
-              to="/login"
+              to="/admin/login"
               className={cn(
                 "inline-flex",
                 "items-center",

@@ -139,7 +139,7 @@ export const SignInForm = () => {
                 <Label htmlFor="remember">Remember me</Label>
               </div>
               <Link
-                to="/forgot-password"
+                to="/admin/forgot-password"
                 className={cn(
                   "text-sm",
                   "flex",
@@ -224,7 +224,7 @@ export const SignInForm = () => {
               No account?{" "}
             </span>
             <Link
-              to="/register"
+              to="/admin/register"
               className={cn(
                 "text-green-600",
                 "dark:text-green-400",
