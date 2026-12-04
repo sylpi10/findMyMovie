@@ -38,6 +38,18 @@ export const RefineContext = ({ children }: RefineContextProps) => {
               meta: { label: "Questions", canDelete: false },
             },
             {
+              name: "films",
+              list: "/admin/films",
+              create: "/admin/films/create",
+              edit: "/admin/films/edit/:id",
+              meta: { label: "Films", canDelete: true },
+            },
+            {
+              // No routes: tags are edited from the film edit page.
+              name: "film_answers",
+              meta: { label: "Étiquettes" },
+            },
+            {
               // No routes: answers are edited inside the question edit page,
               // so they don't appear in the sidebar.
               name: "answers",

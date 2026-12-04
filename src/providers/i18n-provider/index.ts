@@ -9,6 +9,8 @@ const fr: Record<string, string> = {
   // Resource names, used inside notifications ("{{resource}}")
   "questions.questions": "question",
   "answers.answers": "réponse",
+  "films.films": "film",
+  "film_answers.film_answers": "étiquette",
 
   // Buttons
   "buttons.create": "Créer",

@@ -4,28 +4,31 @@ import { useUpdate } from "@refinedev/core";
 import { Switch } from "@/components/ui/switch";
 
 type ActiveSwitchProps = {
-  questionId: number;
+  resource: string;
+  id: number;
   active: boolean;
+  /** Notification messages, e.g. { on: "Film activé", off: "Film désactivé" } */
+  messages: { on: string; off: string };
 };
 
-/** Toggles questions.active directly from the list (saves on click). */
-export function ActiveSwitch({ questionId, active }: ActiveSwitchProps) {
+/** Toggles `<resource>.active` in place (saves on click, optimistic). */
+export function ActiveSwitch({ resource, id, active, messages }: ActiveSwitchProps) {
   const { mutate, mutation } = useUpdate();
 
   return (
     <Switch
       checked={active}
       disabled={mutation.isPending}
-      aria-label={active ? "Désactiver la question" : "Activer la question"}
+      aria-label={active ? "Désactiver" : "Activer"}
       onCheckedChange={(checked) =>
         mutate({
-          resource: "questions",
-          id: questionId,
+          resource,
+          id,
           values: { active: checked },
           mutationMode: "optimistic",
           successNotification: () => ({
             type: "success",
-            message: checked ? "Question activée" : "Question désactivée",
+            message: checked ? messages.on : messages.off,
           }),
           errorNotification: (error) => ({
             type: "error",

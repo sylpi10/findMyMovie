@@ -13,7 +13,7 @@ import { EditButton } from "@/components/refine-ui/buttons/edit";
 import { Badge } from "@/components/ui/badge";
 
 import { KIND_LABELS, type Question } from "./_components/types";
-import { ActiveSwitch } from "./_components/active-switch";
+import { ActiveSwitch } from "@/components/admin/active-switch";
 
 export default function QuestionList() {
   const columns = React.useMemo(() => {
@@ -60,8 +60,10 @@ export default function QuestionList() {
         size: 90,
         cell: ({ row }) => (
           <ActiveSwitch
-            questionId={row.original.id}
+            resource="questions"
+            id={row.original.id}
             active={row.original.active}
+            messages={{ on: "Question activée", off: "Question désactivée" }}
           />
         ),
       }),
