@@ -171,3 +171,24 @@ export async function findMatches(selected: SelectedAnswer[], seed: string): Pro
     )
     .slice(0, RESULTS_LIMIT);
 }
+
+export type PosterFilm = { id: number; title: string; poster_path: string };
+
+/** `count` random active films that have a poster (home page teaser). */
+export async function randomPosters(count: number): Promise<PosterFilm[]> {
+  const { data, error } = await supabasePublic
+    .from("films")
+    .select("id, title, poster_path")
+    .eq("active", true)
+    .not("poster_path", "is", null);
+
+  if (error || !data) return []; // decorative block: fail silently
+
+  // Fisher–Yates shuffle, then take the first `count`
+  const films = [...(data as PosterFilm[])];
+  for (let i = films.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [films[i], films[j]] = [films[j], films[i]];
+  }
+  return films.slice(0, count);
+}

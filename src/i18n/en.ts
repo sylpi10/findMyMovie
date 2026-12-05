@@ -5,7 +5,7 @@ export const en: Dictionary = {
     title: "findMyMovie: what should I watch tonight?",
     description: "Three questions about your evening, five films to match.",
   },
-  siteName: "findMyMovie",
+  siteName: "Find My Movie",
   home: {
     title: "What should you watch tonight?",
     subtitle:

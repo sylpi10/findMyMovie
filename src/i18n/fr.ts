@@ -1,10 +1,9 @@
 export const fr = {
   meta: {
-    title: "findMyMovie : quel film regarder ce soir ?",
-    description:
-      "Trois questions sur votre soirée, cinq films qui vont avec.",
+    title: "FindMyMovie : quel film regarder ce soir ?",
+    description: "Trois questions sur votre soirée, cinq films qui vont avec.",
   },
-  siteName: "findMyMovie",
+  siteName: "Find My Movie",
   home: {
     title: "Quel film regarder ce soir ?",
     subtitle:

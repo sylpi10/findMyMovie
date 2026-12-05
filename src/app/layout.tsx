@@ -3,7 +3,7 @@ import React from "react";
 import "@/app/globals.css";
 
 export const metadata: Metadata = {
-  title: "findMyMovie",
+  title: "Find My Movie",
 };
 
 export default async function RootLayout({
@@ -13,9 +13,7 @@ export default async function RootLayout({
 }>) {
   return (
     <html lang="fr">
-      <body>
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

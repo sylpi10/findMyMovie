@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -55,16 +56,16 @@ export default async function PublicLayout({
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10">{children}</main>
 
       <footer className="text-muted-foreground border-t">
-        <div className="mx-auto max-w-3xl px-4 py-4 text-xs">
-          {dict.tmdbNotice}{" "}
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 text-xs">
           <a
             href="https://www.themoviedb.org/"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline"
+            aria-label="The Movie Database (TMDB)"
           >
-            themoviedb.org
+            <Image src="/tmdb-logo.svg" alt="TMDB" width={92} height={12} unoptimized />
           </a>
+          <span>{dict.tmdbNotice}</span>
         </div>
       </footer>
     </div>
