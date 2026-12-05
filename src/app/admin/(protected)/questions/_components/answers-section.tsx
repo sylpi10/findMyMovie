@@ -41,6 +41,8 @@ type Draft = {
   slug: string;
   icon: string;
   runtime_max: string;
+  year_min: string;
+  year_max: string;
 };
 
 const EMPTY_DRAFT: Draft = {
@@ -49,6 +51,8 @@ const EMPTY_DRAFT: Draft = {
   slug: "",
   icon: "",
   runtime_max: "",
+  year_min: "",
+  year_max: "",
 };
 
 function toDraft(answer: Answer): Draft {
@@ -58,10 +62,31 @@ function toDraft(answer: Answer): Draft {
     slug: answer.slug,
     icon: answer.icon ?? "",
     runtime_max: answer.runtime_max?.toString() ?? "",
+    year_min: answer.year_min?.toString() ?? "",
+    year_max: answer.year_max?.toString() ?? "",
   };
 }
 
-function validate(draft: Draft, isRuntime: boolean): string | null {
+const MIN_YEAR = 1870;
+const MAX_YEAR = 2100;
+
+/** "" → null; otherwise the integer, or NaN if invalid */
+function parseOptionalInt(value: string) {
+  const v = value.trim();
+  if (v === "") return null;
+  const n = Number(v);
+  return Number.isInteger(n) ? n : NaN;
+}
+
+/** "1990 – 2009" / "jusqu'à 1969" / "depuis 2010" / "toutes" */
+function formatYearRange(min: number | null, max: number | null) {
+  if (min != null && max != null) return `${min} – ${max}`;
+  if (max != null) return `jusqu'à ${max}`;
+  if (min != null) return `depuis ${min}`;
+  return "Toutes";
+}
+
+function validate(draft: Draft, isRuntime: boolean, isYear: boolean): string | null {
   if (!draft.label_fr.trim()) return "Le libellé français est obligatoire.";
   if (!draft.label_en.trim()) return "Le libellé anglais est obligatoire.";
   if (!SLUG_PATTERN.test(draft.slug))
@@ -70,6 +95,16 @@ function validate(draft: Draft, isRuntime: boolean): string | null {
     const n = Number(draft.runtime_max);
     if (!Number.isInteger(n) || n <= 0)
       return "Durée max : nombre entier de minutes, ou vide pour « sans limite ».";
+  }
+  if (isYear) {
+    const min = parseOptionalInt(draft.year_min);
+    const max = parseOptionalInt(draft.year_max);
+    for (const y of [min, max]) {
+      if (y !== null && (Number.isNaN(y) || y < MIN_YEAR || y > MAX_YEAR))
+        return `Années : nombre entier entre ${MIN_YEAR} et ${MAX_YEAR}, ou vide pour « sans limite ».`;
+    }
+    if (min !== null && max !== null && min > max)
+      return "Année min doit être inférieure ou égale à année max.";
   }
   return null;
 }
@@ -88,6 +123,7 @@ type AnswersSectionProps = {
 
 export function AnswersSection({ questionId, kind }: AnswersSectionProps) {
   const isRuntime = kind === "runtime";
+  const isYear = kind === "year";
 
   const {
     result: { data: answers },
@@ -134,10 +170,12 @@ export function AnswersSection({ questionId, kind }: AnswersSectionProps) {
       isRuntime && draft.runtime_max.trim() !== ""
         ? Number(draft.runtime_max)
         : null,
+    year_min: isYear ? parseOptionalInt(draft.year_min) : null,
+    year_max: isYear ? parseOptionalInt(draft.year_max) : null,
   });
 
   const save = async () => {
-    const error = validate(draft, isRuntime);
+    const error = validate(draft, isRuntime, isYear);
     if (error) {
       setFormError(error);
       return;
@@ -217,7 +255,7 @@ export function AnswersSection({ questionId, kind }: AnswersSectionProps) {
     setToDelete(null);
   };
 
-  const colCount = isRuntime ? 7 : 6;
+  const colCount = isRuntime || isYear ? 7 : 6;
 
   const renderEditRow = (key: string) => (
     <React.Fragment key={key}>
@@ -270,6 +308,29 @@ export function AnswersSection({ questionId, kind }: AnswersSectionProps) {
             />
           </TableCell>
         )}
+        {isYear && (
+          <TableCell>
+            <div className="flex items-center gap-1">
+              <Input
+                type="number"
+                value={draft.year_min}
+                onChange={(e) => setDraft({ ...draft, year_min: e.target.value })}
+                placeholder="min"
+                className="w-24"
+                aria-label="Année min"
+              />
+              <span className="text-muted-foreground">–</span>
+              <Input
+                type="number"
+                value={draft.year_max}
+                onChange={(e) => setDraft({ ...draft, year_max: e.target.value })}
+                placeholder="max"
+                className="w-24"
+                aria-label="Année max"
+              />
+            </div>
+          </TableCell>
+        )}
         <TableCell>
           <div className="flex gap-2">
             <Button size="sm" onClick={save} disabled={saving}>
@@ -300,6 +361,8 @@ export function AnswersSection({ questionId, kind }: AnswersSectionProps) {
           bouton « Enregistrer » de la question.
           {isRuntime &&
             " Durée max en minutes : un film est proposé si sa durée est inférieure ou égale. Vide = sans limite."}
+          {isYear &&
+            " Années de sortie (bornes incluses) : un film est proposé si son année est dans l'intervalle. Laisser min ou max vide = pas de limite de ce côté (les deux vides = toutes les époques)."}
         </p>
       </div>
 
@@ -313,6 +376,7 @@ export function AnswersSection({ questionId, kind }: AnswersSectionProps) {
               <TableHead>Libellé (EN)</TableHead>
               <TableHead>Slug</TableHead>
               {isRuntime && <TableHead className="w-32">Durée max</TableHead>}
+              {isYear && <TableHead className="w-56">Années</TableHead>}
               <TableHead className="w-48">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -378,6 +442,9 @@ export function AnswersSection({ questionId, kind }: AnswersSectionProps) {
                         <span className="text-muted-foreground">Sans limite</span>
                       )}
                     </TableCell>
+                  )}
+                  {isYear && (
+                    <TableCell>{formatYearRange(answer.year_min, answer.year_max)}</TableCell>
                   )}
                   <TableCell>
                     <div className="flex gap-2">

@@ -1,4 +1,4 @@
-export type QuestionKind = "tag" | "runtime";
+export type QuestionKind = "tag" | "runtime" | "year";
 
 export type Question = {
   id: number;
@@ -14,6 +14,7 @@ export type Question = {
 export const KIND_LABELS: Record<QuestionKind, string> = {
   tag: "Étiquetée",
   runtime: "Durée",
+  year: "Époque",
 };
 
 export type Answer = {
@@ -26,5 +27,8 @@ export type Answer = {
   icon: string | null;
   /** Minutes; only meaningful for `runtime` questions. null = no limit. */
   runtime_max: number | null;
+  /** Release year range; only meaningful for `year` questions. null = no bound. */
+  year_min: number | null;
+  year_max: number | null;
   created_at: string;
 };

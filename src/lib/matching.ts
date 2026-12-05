@@ -2,7 +2,8 @@
  * Public questionnaire + matching (server only: called from Server Components).
  *
  * Rules (see CLAUDE.md):
- * - keep active films within the chosen runtime (films with unknown runtime are kept),
+ * - keep active films within the chosen runtime and era (films with unknown
+ *   runtime / year are kept),
  * - rank by number of matching tagged answers,
  * - top 5, with the matching answers as the explanation.
  * Ties are ordered by a seeded shuffle: same seed → same order (shareable URL),
@@ -19,6 +20,8 @@ export type PublicAnswer = {
   label_en: string;
   icon: string | null;
   runtime_max: number | null;
+  year_min: number | null;
+  year_max: number | null;
 };
 
 export type PublicQuestion = {
@@ -27,7 +30,7 @@ export type PublicQuestion = {
   position: number;
   label_fr: string;
   label_en: string;
-  kind: "tag" | "runtime";
+  kind: "tag" | "runtime" | "year";
   answers: PublicAnswer[];
 };
 
@@ -60,7 +63,7 @@ export async function loadQuestions(): Promise<PublicQuestion[]> {
   const { data, error } = await supabasePublic
     .from("questions")
     .select(
-      "id, slug, position, label_fr, label_en, kind, answers(id, slug, position, label_fr, label_en, icon, runtime_max)"
+      "id, slug, position, label_fr, label_en, kind, answers(id, slug, position, label_fr, label_en, icon, runtime_max, year_min, year_max)"
     )
     .eq("active", true)
     .order("position")
@@ -138,6 +141,15 @@ export async function findMatches(selected: SelectedAnswer[], seed: string): Pro
     .filter((max): max is number => max != null);
   const runtimeMax = limits.length ? Math.min(...limits) : null;
 
+  // Release year range: intersection of answered year questions (null = no bound)
+  const yearAnswers = selected
+    .filter(({ question }) => question.kind === "year")
+    .map(({ answer }) => answer);
+  const mins = yearAnswers.map((a) => a.year_min).filter((y): y is number => y != null);
+  const maxs = yearAnswers.map((a) => a.year_max).filter((y): y is number => y != null);
+  const yearMin = mins.length ? Math.max(...mins) : null;
+  const yearMax = maxs.length ? Math.min(...maxs) : null;
+
   const tagAnswers = selected
     .filter(({ question }) => question.kind === "tag")
     .map(({ answer }) => answer);
@@ -157,7 +169,14 @@ export async function findMatches(selected: SelectedAnswer[], seed: string): Pro
 
   type Row = MatchedFilm & { film_answers: { answer_id: number }[] };
 
-  const scored = (data as Row[]).map(({ film_answers, ...film }) => {
+  const inEra = (year: number | null) =>
+    // Films with unknown year are kept (same choice as unknown runtime)
+    year == null ||
+    ((yearMin == null || year >= yearMin) && (yearMax == null || year <= yearMax));
+
+  const scored = (data as Row[])
+    .filter((film) => inEra(film.year))
+    .map(({ film_answers, ...film }) => {
     const tagged = new Set(film_answers.map((fa) => fa.answer_id));
     const matched = tagAnswers.filter((a) => tagged.has(a.id));
     return { film, matched, score: matched.length };

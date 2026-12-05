@@ -8,9 +8,10 @@ create table questions (
   position int not null default 0,
   label_fr text not null,
   label_en text not null,
-  kind text not null default 'tag' check (kind in ('tag', 'runtime')),
+  kind text not null default 'tag' check (kind in ('tag', 'runtime', 'year')),
     -- 'tag'     : réponses étiquetées à la main sur les films (avec qui, mood…)
     -- 'runtime' : réponses calculées à partir de films.runtime (durée)
+    -- 'year'    : réponses calculées à partir de films.year (époque)
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
@@ -25,6 +26,8 @@ create table answers (
   label_en text not null,
   icon text,
   runtime_max int,   -- utilisé seulement si la question est de type 'runtime' (minutes, null = pas de limite)
+  year_min int,      -- utilisés seulement si la question est de type 'year' :
+  year_max int,      -- années de sortie incluses, null = pas de limite de ce côté
   created_at timestamptz not null default now(),
   unique (question_id, slug)
 );

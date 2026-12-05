@@ -164,7 +164,9 @@ export function QuestionForm() {
               <FormDescription>
                 « Étiquetée » : réponses cochées à la main sur chaque film.
                 « Durée » : réponses calculées depuis la durée du film (champ
-                durée max sur chaque réponse).
+                durée max sur chaque réponse). « Époque » : réponses calculées
+                depuis l&apos;année de sortie du film (années min / max sur
+                chaque réponse).
               </FormDescription>
               <FormMessage />
             </FormItem>
