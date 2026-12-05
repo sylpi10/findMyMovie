@@ -2,13 +2,14 @@
 /**
  * Seed the catalogue with well-known films from TMDB (demo sample).
  *
- *   npm run seed:films                 # 100 films, asks for admin email/password
- *   npm run seed:films -- --count=40   # fewer films (rounded up to pages of 20)
- *   npm run seed:films -- --dry-run    # no login, no writes: shows what would happen
+ *   npm run seed:films                  # films ranked 1–100, asks for admin email/password
+ *   npm run seed:films -- --count=200   # films ranked 1–200 (max 500)
+ *   npm run seed:films -- --reset       # DELETE all films (and their tags) first, then seed
+ *   npm run seed:films -- --dry-run     # no login, no writes: shows what would happen
  *
  * - Film data (French title, year, runtime, poster) comes from TMDB, never invented.
  * - Films already in the catalogue are skipped (their tags are left untouched).
- * - New films get SAMPLE tags derived from TMDB genres (GENRE_TO_ANSWERS below).
+ * - New films get SAMPLE tags from SAMPLE_TAG_RULES below (TMDB genres + year).
  *   This is a one-off demo shortcut, not editorial judgement: review in the admin.
  * - Writes go through your normal admin login (RLS applies); no secret key needed.
  *
@@ -21,28 +22,65 @@ import { createClient } from "@supabase/supabase-js";
 const TMDB_API = "https://api.themoviedb.org/3";
 const LANGUAGE = "fr-FR";
 
-/** TMDB movie genre id → [question slug, answer slug] sample tags. */
-const GENRE_TO_ANSWERS = {
-  28: [["mood", "adrenaline"]], // Action
-  12: [["mood", "adrenaline"], ["mood", "escape"]], // Aventure
-  53: [["mood", "adrenaline"]], // Thriller
-  27: [["mood", "scared"]], // Horreur
-  35: [["mood", "laugh"]], // Comédie
-  18: [["mood", "cry"]], // Drame
-  878: [["mood", "brain"], ["mood", "escape"]], // Science-Fiction
-  9648: [["mood", "brain"]], // Mystère
-  99: [["mood", "brain"]], // Documentaire
-  36: [["mood", "brain"]], // Histoire
-  14: [["mood", "escape"]], // Fantastique
-  10751: [["with", "kids"]], // Familial
-  16: [["with", "kids"]], // Animation
-  10749: [["with", "couple"]], // Romance
+// TMDB movie genre ids
+const ACTION = 28;
+const ADVENTURE = 12;
+const ANIMATION = 16;
+const COMEDY = 35;
+const CRIME = 80;
+const DOCUMENTARY = 99;
+const DRAMA = 18;
+const FAMILY = 10751;
+const FANTASY = 14;
+const HISTORY = 36;
+const HORROR = 27;
+const MUSIC = 10402;
+const MYSTERY = 9648;
+const ROMANCE = 10749;
+const SCIENCE_FICTION = 878;
+const THRILLER = 53;
+const WAR = 10752;
+const WESTERN = 37;
+
+/**
+ * Sample tagging rules: "<question slug>/<answer slug>" → conditions (all must hold).
+ *   any:     the film has at least one of these genres
+ *   none:    the film has none of these genres
+ *   maxYear: released this year or before
+ * Demo heuristics only: they are rough and meant to be corrected in the admin.
+ */
+const SAMPLE_TAG_RULES = {
+  // Avec qui ?
+  "with/solo": { any: [DRAMA, THRILLER, MYSTERY, DOCUMENTARY], none: [FAMILY, ANIMATION, COMEDY] },
+  "with/couple": { any: [ROMANCE, COMEDY], none: [HORROR, WAR, ANIMATION, FAMILY, ACTION] },
+  "with/first-date": { any: [COMEDY, ROMANCE], none: [HORROR, WAR, CRIME, DOCUMENTARY, DRAMA, ANIMATION, FAMILY] },
+  "with/friends": { any: [COMEDY, HORROR, ACTION], none: [DRAMA, DOCUMENTARY, FAMILY] },
+  "with/kids": { any: [FAMILY, ANIMATION], none: [HORROR] },
+  "with/parents": { any: [HISTORY, WAR, WESTERN, MUSIC, FAMILY], none: [HORROR] },
+  // Mood
+  "mood/calm": { any: [ANIMATION, FAMILY, ROMANCE, DOCUMENTARY, MUSIC], none: [ACTION, THRILLER, HORROR, WAR, CRIME] },
+  "mood/adrenaline": { any: [ACTION, THRILLER] },
+  "mood/hangover": { any: [COMEDY, ANIMATION], none: [DRAMA, HORROR, THRILLER, WAR] },
+  "mood/cry": { any: [DRAMA], none: [HORROR, ACTION] },
+  "mood/brain": { any: [SCIENCE_FICTION, MYSTERY, DOCUMENTARY, HISTORY] },
+  "mood/laugh": { any: [COMEDY] },
+  "mood/scared": { any: [HORROR] },
+  "mood/escape": { any: [ADVENTURE, FANTASY, SCIENCE_FICTION] },
+  "mood/nostalgia": { maxYear: 1999 },
 };
+
+function ruleMatches(rule, genreIds, year) {
+  if (rule.any && !rule.any.some((g) => genreIds.has(g))) return false;
+  if (rule.none && rule.none.some((g) => genreIds.has(g))) return false;
+  if (rule.maxYear != null && (year == null || year > rule.maxYear)) return false;
+  return true;
+}
 
 // ---------- args & env ----------
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
+const reset = args.includes("--reset");
 const countArg = args.find((a) => a.startsWith("--count="));
 const count = countArg ? parseInt(countArg.split("=")[1], 10) : 100;
 if (!Number.isInteger(count) || count < 1 || count > 500) {
@@ -121,7 +159,35 @@ if (!dryRun) {
   console.log("Mode --dry-run : aucune connexion, aucune écriture.\n");
 }
 
-// Answer ids for the sample mapping ("questionSlug/answerSlug" → id)
+// 0. Optional reset: delete every film (film_answers go with them: on delete cascade)
+if (reset) {
+  const { count: filmCount, error: countError } = await supabase
+    .from("films")
+    .select("id", { count: "exact", head: true });
+  if (countError) fail(`Lecture des films impossible : ${countError.message}`);
+
+  if (dryRun) {
+    console.log(`--reset : ${filmCount} film(s) seraient supprimés avant l'import.\n`);
+  } else if (filmCount > 0) {
+    console.log(
+      `⚠ --reset va supprimer les ${filmCount} film(s) du catalogue et toutes leurs étiquettes,\n` +
+        "  y compris les films ajoutés et les corrections faites dans l'admin.\n" +
+        "  Les questions et réponses ne sont pas touchées."
+    );
+    const confirmation = await prompt('Tapez SUPPRIMER pour confirmer : ');
+    if (confirmation.trim() !== "SUPPRIMER") {
+      await supabase.auth.signOut();
+      fail("Annulé, rien n'a été supprimé.");
+    }
+    const { error: deleteError } = await supabase.from("films").delete().gt("id", 0);
+    if (deleteError) fail(`Suppression impossible : ${deleteError.message}`);
+    console.log(`✔ ${filmCount} film(s) supprimé(s)\n`);
+  } else {
+    console.log("--reset : catalogue déjà vide.\n");
+  }
+}
+
+// Answer ids for the sample rules ("questionSlug/answerSlug" → id)
 const { data: answerRows, error: answersError } = await supabase
   .from("answers")
   .select("id, slug, questions(slug, kind)");
@@ -132,14 +198,8 @@ const answerIdByKey = new Map(
     .filter((a) => a.questions?.kind === "tag")
     .map((a) => [`${a.questions.slug}/${a.slug}`, a.id])
 );
-const unknownKeys = [
-  ...new Set(
-    Object.values(GENRE_TO_ANSWERS)
-      .flat()
-      .map(([q, a]) => `${q}/${a}`)
-      .filter((key) => !answerIdByKey.has(key))
-  ),
-];
+const rules = Object.entries(SAMPLE_TAG_RULES).filter(([key]) => answerIdByKey.has(key));
+const unknownKeys = Object.keys(SAMPLE_TAG_RULES).filter((key) => !answerIdByKey.has(key));
 if (unknownKeys.length) {
   console.warn(
     `⚠ Réponses introuvables (slugs modifiés ?), ignorées pour les étiquettes : ${unknownKeys.join(", ")}\n`
@@ -160,7 +220,7 @@ for (let page = 1; page <= pages; page++) {
 const selected = candidates.slice(0, count);
 console.log(`${selected.length} films récupérés sur TMDB.`);
 
-// 2. Skip films already in the catalogue
+// 2. Skip films already in the catalogue (after a real --reset there are none)
 const { data: existingRows, error: existingError } = await supabase
   .from("films")
   .select("tmdb_id")
@@ -169,7 +229,7 @@ const { data: existingRows, error: existingError } = await supabase
     selected.map((m) => m.id)
   );
 if (existingError) fail(`Lecture des films impossible : ${existingError.message}`);
-const existing = new Set(existingRows.map((f) => f.tmdb_id));
+const existing = new Set(reset && dryRun ? [] : existingRows.map((f) => f.tmdb_id));
 const toAdd = selected.filter((m) => !existing.has(m.id));
 console.log(`${existing.size} déjà au catalogue, ${toAdd.length} à ajouter.\n`);
 
@@ -177,6 +237,7 @@ console.log(`${existing.size} déjà au catalogue, ${toAdd.length} à ajouter.\n
 let added = 0;
 let tagged = 0;
 const errors = [];
+const tagCounts = new Map(rules.map(([key]) => [key, 0]));
 
 for (const [i, summary] of toAdd.entries()) {
   const prefix = `[${String(i + 1).padStart(3)}/${toAdd.length}]`;
@@ -190,18 +251,16 @@ for (const [i, summary] of toAdd.entries()) {
       poster_path: m.poster_path,
     };
 
-    const answerIds = [
-      ...new Set(
-        (m.genres ?? [])
-          .flatMap((g) => GENRE_TO_ANSWERS[g.id] ?? [])
-          .map(([q, a]) => answerIdByKey.get(`${q}/${a}`))
-          .filter(Boolean)
-      ),
-    ];
-    const genres = (m.genres ?? []).map((g) => g.name).join(", ");
+    const genreIds = new Set((m.genres ?? []).map((g) => g.id));
+    const matchedKeys = rules
+      .filter(([, rule]) => ruleMatches(rule, genreIds, film.year))
+      .map(([key]) => key);
+    const answerIds = matchedKeys.map((key) => answerIdByKey.get(key));
+    const tagLabel = matchedKeys.map((key) => key.split("/")[1]).join(", ") || "aucune";
 
     if (dryRun) {
-      console.log(`${prefix} ${film.title} (${film.year ?? "?"}) — ${genres} → ${answerIds.length} étiquette(s)`);
+      matchedKeys.forEach((key) => tagCounts.set(key, tagCounts.get(key) + 1));
+      console.log(`${prefix} ${film.title} (${film.year ?? "?"}) → ${tagLabel}`);
       continue;
     }
 
@@ -219,9 +278,10 @@ for (const [i, summary] of toAdd.entries()) {
         .insert(answerIds.map((answer_id) => ({ film_id: inserted.id, answer_id })));
       if (tagError) throw new Error(`film ajouté, mais étiquettes en erreur : ${tagError.message}`);
       tagged++;
+      matchedKeys.forEach((key) => tagCounts.set(key, tagCounts.get(key) + 1));
     }
 
-    console.log(`${prefix} ✔ ${film.title} (${film.year ?? "?"}) — ${answerIds.length} étiquette(s)`);
+    console.log(`${prefix} ✔ ${film.title} (${film.year ?? "?"}) → ${tagLabel}`);
   } catch (e) {
     errors.push(`${summary.title} : ${e.message}`);
     console.log(`${prefix} ✖ ${summary.title} — ${e.message}`);
@@ -237,6 +297,8 @@ if (dryRun) {
   console.log(`${added} film(s) ajouté(s), dont ${tagged} avec des étiquettes d'exemple.`);
 }
 console.log(`${existing.size} déjà présent(s), ignoré(s).`);
+console.log("Films par étiquette d'exemple :");
+for (const [key, n] of tagCounts) console.log(`  ${key.padEnd(18)} ${n}`);
 if (errors.length) {
   console.log(`${errors.length} erreur(s) :`);
   errors.forEach((e) => console.log(`  - ${e}`));
