@@ -11,7 +11,8 @@
     "start": "refine start",
     "lint": "next lint",
     "refine": "refine",
-    "seed:films": "node --env-file=.env.local scripts/seed-films.mjs"
+    "seed:films": "node --env-file=.env.local scripts/seed-films.mjs",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.mjs\""
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.8",

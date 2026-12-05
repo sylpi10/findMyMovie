@@ -75,6 +75,7 @@ supabase/schema.sql            database schema
     npm run build     # production build
     npm run start     # production server
     npm run lint      # ESLint
+    npm test          # unit tests of the matching rules (Node's built-in test runner, tests/)
 ```
 
 ### Seeding the film catalogue (demo sample)
