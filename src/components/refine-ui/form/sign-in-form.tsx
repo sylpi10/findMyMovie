@@ -14,7 +14,6 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-  CardFooter,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -149,26 +148,6 @@ export const SignInForm = ({ notice }: SignInFormProps = {}) => {
           </form>
         </CardContent>
 
-        <Separator />
-
-        <CardFooter>
-          <div className={cn("w-full", "text-center text-sm")}>
-            <span className={cn("text-sm", "text-muted-foreground")}>
-              Pas de compte ?{" "}
-            </span>
-            <Link
-              to="/admin/register"
-              className={cn(
-                "text-green-600",
-                "dark:text-green-400",
-                "font-semibold",
-                "underline"
-              )}
-            >
-              Créer un compte
-            </Link>
-          </div>
-        </CardFooter>
       </Card>
     </div>
   );

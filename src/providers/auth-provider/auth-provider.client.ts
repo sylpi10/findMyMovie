@@ -52,41 +52,6 @@ export const authProviderClient: AuthProvider = {
       redirectTo: "/admin/login",
     };
   },
-  register: async ({ email, password }) => {
-    try {
-      const { data, error } = await supabaseBrowserClient.auth.signUp({
-        email,
-        password,
-      });
-
-      if (error) {
-        return {
-          success: false,
-          error,
-        };
-      }
-
-      if (data) {
-        return {
-          success: true,
-          redirectTo: "/admin",
-        };
-      }
-    } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error : new Error(String(error)),
-      };
-    }
-
-    return {
-      success: false,
-      error: {
-        message: "Register failed",
-        name: "Invalid email or password",
-      },
-    };
-  },
   forgotPassword: async ({ email }) => {
     // The email link goes through /admin/auth/callback, which exchanges the
     // one-time code for a session, then sends the user to /admin/update-password.
