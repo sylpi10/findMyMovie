@@ -59,7 +59,26 @@ export const RefineContext = ({ children }: RefineContextProps) => {
           options={{
             syncWithLocation: true,
             warnWhenUnsavedChanges: true,
-            title: { text: "findMyMovie · admin" },
+            // text accepts JSX: spans only, since it is rendered inside an <h2>
+            title: {
+              text: (
+                <span className="flex flex-col leading-tight">
+                  <span>
+                    Find My Movie - By{" "}
+                    <a
+                      target="_blank"
+                      className="link text-yellow-600 underline"
+                      href="https://sylvainpillet.com/"
+                    >
+                      Syl Pi
+                    </a>
+                  </span>
+                  <span className="text-muted-foreground text-xs font-normal">
+                    Back-office
+                  </span>
+                </span>
+              ),
+            },
           }}
         >
           {children}

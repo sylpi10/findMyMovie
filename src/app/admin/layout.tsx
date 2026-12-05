@@ -3,11 +3,8 @@ import React, { Suspense } from "react";
 import { RefineContext } from "../_refine_context";
 
 export const metadata: Metadata = {
-  title: "Refine",
+  title: "Admin - Find My Movie",
   description: "Refine admin",
-  icons: {
-    icon: "/favicon.ico",
-  },
 };
 
 export default async function RootLayout({

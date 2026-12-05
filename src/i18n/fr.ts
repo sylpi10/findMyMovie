@@ -32,6 +32,7 @@ export const fr = {
   switchLanguageLabel: "Switch to English",
   tmdbNotice:
     "Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.",
+  credits: "Développé par",
 };
 
 export type Dictionary = typeof fr;

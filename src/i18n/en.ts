@@ -33,4 +33,5 @@ export const en: Dictionary = {
   switchLanguageLabel: "Passer en français",
   tmdbNotice:
     "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+  credits: "Developped by",
 };

@@ -53,7 +53,9 @@ export default async function PublicLayout({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10">{children}</main>
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10">
+        {children}
+      </main>
 
       <footer className="text-muted-foreground border-t">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 text-xs">
@@ -63,9 +65,25 @@ export default async function PublicLayout({
             rel="noopener noreferrer"
             aria-label="The Movie Database (TMDB)"
           >
-            <Image src="/tmdb-logo.svg" alt="TMDB" width={92} height={12} unoptimized />
+            <Image
+              src="/tmdb-logo.svg"
+              alt="TMDB"
+              width={92}
+              height={12}
+              unoptimized
+            />
           </a>
           <span>{dict.tmdbNotice}</span>
+          <div className="m-auto">
+            <span>{dict.credits} </span>
+            <a
+              target="_blank"
+              className="link text-yellow-600 underline"
+              href="https://sylvainpillet.com/"
+            >
+              Sylvain Pillet
+            </a>
+          </div>
         </div>
       </footer>
     </div>
