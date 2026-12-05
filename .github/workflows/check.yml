@@ -1,0 +1,29 @@
+# Runs on every push and pull request: lint, type check, unit tests.
+# No secrets needed (no build, no Supabase / TMDB calls).
+name: Check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # matches local dev; tests run .ts files natively (Node ≥ 22.18)
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint -- --max-warnings 0 # warnings fail CI too
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test

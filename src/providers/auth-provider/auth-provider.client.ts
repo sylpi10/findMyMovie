@@ -72,10 +72,10 @@ export const authProviderClient: AuthProvider = {
           redirectTo: "/admin",
         };
       }
-    } catch (error: any) {
+    } catch (error) {
       return {
         success: false,
-        error,
+        error: error instanceof Error ? error : new Error(String(error)),
       };
     }
 

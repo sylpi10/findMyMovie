@@ -1,5 +1,6 @@
 "use client";
 
+import type { HttpError } from "@refinedev/core";
 import { useForm } from "@refinedev/react-hook-form";
 import { useRouter } from "next/navigation";
 
@@ -39,7 +40,7 @@ export function QuestionForm() {
   const {
     refineCore: { onFinish, formLoading },
     ...form
-  } = useForm<Question, any, QuestionFormValues>({
+  } = useForm<Question, HttpError, QuestionFormValues>({
     defaultValues: {
       slug: "",
       position: 0,
