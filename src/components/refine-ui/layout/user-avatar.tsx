@@ -1,14 +1,13 @@
 import { useGetIdentity } from "@refinedev/core";
+import { UserIcon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
+// Shape returned by our authProvider.getIdentity (Supabase user + name = email)
 type User = {
-  id: number;
-  firstName: string;
-  lastName: string;
-  fullName: string;
-  email: string;
+  name?: string;
+  email?: string;
   avatar?: string;
 };
 
@@ -19,24 +18,17 @@ export function UserAvatar() {
     return <Skeleton className={cn("h-10", "w-10", "rounded-full")} />;
   }
 
-  const { fullName, avatar } = user;
+  const name = user.name || user.email || "";
+  const initial = name.charAt(0).toUpperCase();
 
   return (
     <Avatar className={cn("h-10", "w-10")}>
-      {avatar && <AvatarImage src={avatar} alt={fullName} />}
-      <AvatarFallback>{getInitials(fullName)}</AvatarFallback>
+      {user.avatar && <AvatarImage src={user.avatar} alt={name} />}
+      <AvatarFallback title={name}>
+        {initial || <UserIcon className="h-5 w-5" />}
+      </AvatarFallback>
     </Avatar>
   );
 }
-
-const getInitials = (name = "") => {
-  const names = name.split(" ");
-  let initials = names[0].substring(0, 1).toUpperCase();
-
-  if (names.length > 1) {
-    initials += names[names.length - 1].substring(0, 1).toUpperCase();
-  }
-  return initials;
-};
 
 UserAvatar.displayName = "UserAvatar";

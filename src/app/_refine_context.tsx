@@ -61,6 +61,11 @@ export const RefineContext = ({ children }: RefineContextProps) => {
             warnWhenUnsavedChanges: true,
             // text accepts JSX: spans only, since it is rendered inside an <h2>
             title: {
+              icon: (
+                <span className="text-2xl leading-none" aria-hidden>
+                  🎬
+                </span>
+              ),
               text: (
                 <span className="flex flex-col leading-tight">
                   <span>
