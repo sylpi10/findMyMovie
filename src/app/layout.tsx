@@ -4,9 +4,6 @@ import "@/app/globals.css";
 
 export const metadata: Metadata = {
   title: "findMyMovie",
-  icons: {
-    icon: "/favicon.ico",
-  },
 };
 
 export default async function RootLayout({

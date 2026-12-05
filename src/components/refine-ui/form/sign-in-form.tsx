@@ -17,10 +17,16 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { InputPassword } from "@/components/refine-ui/form/input-password";
 import { cn } from "@/lib/utils";
 
-export const SignInForm = () => {
+type SignInFormProps = {
+  /** Message shown above the form (e.g. expired reset link) */
+  notice?: string;
+};
+
+export const SignInForm = ({ notice }: SignInFormProps = {}) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -83,6 +89,11 @@ export const SignInForm = () => {
         <Separator />
 
         <CardContent className={cn("px-0")}>
+          {notice && (
+            <Alert variant="destructive" className={cn("mb-6")}>
+              <AlertDescription>{notice}</AlertDescription>
+            </Alert>
+          )}
           <form onSubmit={handleSignIn}>
             <div className={cn("flex", "flex-col", "gap-2")}>
               <Label htmlFor="email">E-mail</Label>

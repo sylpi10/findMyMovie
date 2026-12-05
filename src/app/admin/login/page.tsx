@@ -2,22 +2,25 @@ import { SignInForm } from "@/components/refine-ui/form/sign-in-form";
 import { authProviderServer } from "@providers/auth-provider/auth-provider.server";
 import { redirect } from "next/navigation";
 
-export default async function Login() {
-  const data = await getData();
+// ?error=… codes set by other routes (e.g. /admin/auth/callback)
+const NOTICES: Record<string, string> = {
+  "lien-invalide":
+    "Ce lien n'est plus valide (expiré ou déjà utilisé). Refaites une demande depuis « Mot de passe oublié ».",
+};
 
-  if (data.authenticated) {
-    redirect(data?.redirectTo || "/admin");
+export default async function Login({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string | string[] }>;
+}) {
+  const { authenticated, redirectTo } = await authProviderServer.check();
+
+  if (authenticated) {
+    redirect(redirectTo || "/admin");
   }
 
-  return <SignInForm />;
-}
+  const { error } = await searchParams;
+  const notice = typeof error === "string" ? NOTICES[error] : undefined;
 
-async function getData() {
-  const { authenticated, redirectTo, error } = await authProviderServer.check();
-
-  return {
-    authenticated,
-    redirectTo,
-    error,
-  };
+  return <SignInForm notice={notice} />;
 }

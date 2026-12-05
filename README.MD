@@ -1,38 +1,80 @@
-# findmymovie
+# findMyMovie
 
-<div align="center" style="margin: 30px;">
-    <a href="https://refine.dev">
-    <img alt="refine logo" src="https://refine.ams3.cdn.digitaloceanspaces.com/readme/refine-readme-banner.png">
-    </a>
-</div>
-<br/>
+A small public questionnaire that suggests films based on the viewer's situation (who they're with, their mood, how much time they have), plus a back-office to curate the catalogue and tune the questions.
 
-This [Refine](https://github.com/refinedev/refine) project was generated with [create refine-app](https://github.com/refinedev/refine/tree/master/packages/create-refine-app).
+It is meant as a **demo of [Refine](https://refine.dev) inside a Next.js app**: Refine powers the admin only, while the public site is plain Next.js.
 
-## Getting Started
+## Architecture
 
-A React Framework for building internal tools, admin panels, dashboards & B2B apps with unmatched flexibility ✨
+| Part | URL | Built with |
+|---|---|---|
+| Public site | `/fr`, `/en` (`/` redirects to `/fr`) | Plain Next.js App Router, Server Components, no Refine, no login. FR/EN dictionaries in `src/i18n/`. |
+| Admin | `/admin` | Refine v5 (`@refinedev/supabase` data provider, shadcn/ui components), protected by Supabase Auth. French only. |
+| Database | Supabase (Postgres + Auth) | Schema and seed questions in `supabase/schema.sql`, with RLS: public read, writes for logged-in users. |
+| Films | [TMDB](https://www.themoviedb.org/) API | Called server-side only (route handlers, Server Components). |
 
-Refine's hooks and components simplifies the development process and eliminates the repetitive tasks by providing industry-standard solutions for crucial aspects of a project, including authentication, access control, routing, networking, state management, and i18n.
+**How it works**
+
+- The admin curates the catalogue: films are added by searching TMDB, then tagged with answers ("Entre potes", "Rire franc"…). The database stores only the TMDB id, a reference title, year, runtime and poster; synopsis and translated titles are fetched from TMDB at display time, in the visitor's language.
+- Questions are either *tag* questions (tagged by hand on each film) or *runtime* questions (computed from the film's runtime vs the answer's `runtime_max`).
+- Matching: keep active films within the chosen runtime, rank them by number of matching tags, show the top 5 with the matching answers as the explanation. Ties are shuffled with a seed kept in the URL, so a results link is shareable and "More ideas" draws a new set.
+
+**Main folders**
+
+```
+src/app/[locale]/              public pages (home, quiz, results)
+src/app/admin/(protected)/     Refine admin pages (questions + answers, films + tags)
+src/app/admin/api/             admin route handlers (TMDB search, film import)
+src/app/_refine_context.tsx    Refine setup (resources, providers), mounted by app/admin/layout.tsx
+src/lib/matching.ts            public questionnaire + matching logic
+src/lib/tmdb.ts                TMDB client (server only)
+src/i18n/                      public site FR/EN texts
+src/providers/                 Refine auth / data / i18n providers
+scripts/seed-films.mjs         demo catalogue seeding (see below)
+supabase/schema.sql            database schema
+```
+
+## Setup
+
+1. **Install**
+
+   ```bash
+   npm install
+   ```
+
+2. **Supabase**: create a project, then run `supabase/schema.sql` in SQL Editor (on an empty database). It creates the tables, access rights, RLS policies and the starter questions/answers.
+
+   In Authentication → URL Configuration, set the **Site URL** (`http://localhost:3000` in development) and add `http://localhost:3000/admin/auth/callback` to **Redirect URLs** (needed for password reset emails). Add the production equivalents when you deploy.
+
+3. **TMDB**: create an account on themoviedb.org, request an API key (Settings → API), and copy the **API Read Access Token** (the long `eyJ…` one, not the short API key).
+
+4. **Environment**: create `.env.local` at the project root:
+
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
+   NEXT_PUBLIC_SUPABASE_KEY=<Supabase anon / publishable key>
+   TMDB_READ_ACCESS_TOKEN=<TMDB API Read Access Token>
+   ```
+
+   The TMDB token must not be prefixed with `NEXT_PUBLIC_`: it stays on the server. The Supabase service_role (secret) key is not used anywhere.
+
+5. **Run**, then create your admin account at `/admin/register`:
+
+   ```bash
+   npm run dev
+   ```
+
+6. **Optional**: fill the catalogue with demo films (see *Seeding the film catalogue* below).
+
+> Note: with the provided RLS policies, any registered account can edit the catalogue. Fine for a local demo; before a public deployment, disable sign-ups in Supabase or restrict writes to admin accounts.
 
 ## Available Scripts
 
-### Running the development server.
-
 ```bash
-    npm run dev
-```
-
-### Building for production.
-
-```bash
-    npm run build
-```
-
-### Running the production server.
-
-```bash
-    npm run start
+    npm run dev       # development server (port 3000)
+    npm run build     # production build
+    npm run start     # production server
+    npm run lint      # ESLint
 ```
 
 ### Seeding the film catalogue (demo sample)
@@ -65,9 +107,10 @@ Options can be combined, e.g. `npm run seed:films -- --reset --count=200`, or `-
 
 ## Learn More
 
-To learn more about **Refine**, please check out the [Documentation](https://refine.dev/docs)
+- [Refine documentation](https://refine.dev/core/docs/)
+- [TMDB API](https://developer.themoviedb.org/docs)
 
-- **Supabase Data Provider** [Docs](https://refine.dev/docs/core/providers/data-provider/#overview)
+Film data and images are provided by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## License
 
