@@ -7,7 +7,7 @@ export const fr = {
   home: {
     title: "Quel film regarder ce soir ?",
     subtitle:
-      "Dites-nous avec qui vous êtes, votre humeur et le temps que vous avez : on vous propose cinq films qui vont avec.",
+      "Dites-nous avec qui vous êtes, votre humeur et le temps que vous avez: on vous propose cinq films qui vont avec.",
     start: "Trouver mon film",
   },
   quiz: {

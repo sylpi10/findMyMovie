@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 
 import { getDictionary, isLocale, locales } from "@/i18n";
 import { LocaleSwitcher } from "@/components/public/locale-switcher";
+import { displayFont } from "@/lib/fonts";
 
 // Only /fr and /en exist; anything else is a 404.
 export const dynamicParams = false;
@@ -39,8 +40,13 @@ export default async function PublicLayout({
     <div className="flex min-h-screen flex-col">
       <header className="border-b">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-          <Link href={`/${locale}`} className="text-lg font-bold">
-            🎬 {dict.siteName}
+          <Link href={`/${locale}`} className="flex items-center gap-2 text-xl">
+            <span aria-hidden>🎬</span>
+            <span
+              className={`${displayFont.className} tracking-wide text-yellow-700`}
+            >
+              {dict.siteName}
+            </span>
           </Link>
           {/* useSearchParams in the switcher needs a Suspense boundary */}
           <Suspense>
