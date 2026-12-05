@@ -13,6 +13,7 @@ export const en: Dictionary = {
     start: "Find my movie",
   },
   quiz: {
+    home: "Home",
     step: "Question {current} of {total}",
     back: "Previous question",
     restart: "Start over",

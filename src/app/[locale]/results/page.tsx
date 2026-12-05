@@ -38,7 +38,9 @@ export default async function ResultsPage({ params, searchParams }: Props) {
   // The seed makes the order among ties stable (reload / shared link)
   const seed = typeof query.seed === "string" && query.seed ? query.seed : null;
   if (!seed) {
-    redirect(`/${locale}/results?${selectionQuery(selected, { seed: newSeed() })}`);
+    redirect(
+      `/${locale}/results?${selectionQuery(selected, { seed: newSeed() })}`
+    );
   }
 
   const matches = await findMatches(selected, seed);
@@ -51,13 +53,19 @@ export default async function ResultsPage({ params, searchParams }: Props) {
   );
 
   return (
-    <section className="space-y-8">
+    // Breaks out of the layout's max-w-3xl on large screens to fit 2 films per row
+    <section className="space-y-8 xl:-mx-40">
       <div className="space-y-3">
         <h1 className="text-3xl font-bold">{dict.results.title}</h1>
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-muted-foreground">{dict.results.yourChoices} :</span>
+          <span className="text-muted-foreground">
+            {dict.results.yourChoices} :
+          </span>
           {selected.map(({ question, answer }) => (
-            <span key={question.id} className="rounded-full border px-2.5 py-0.5">
+            <span
+              key={question.id}
+              className="rounded-full border px-2.5 py-0.5"
+            >
               {answer.icon} {label(answer, locale)}
             </span>
           ))}
@@ -67,7 +75,7 @@ export default async function ResultsPage({ params, searchParams }: Props) {
       {matches.length === 0 ? (
         <p className="text-muted-foreground">{dict.results.empty}</p>
       ) : (
-        <div className="space-y-4">
+        <div className="grid gap-4 xl:grid-cols-2">
           {matches.map((match, i) => (
             <FilmCard
               key={match.film.id}
@@ -83,7 +91,11 @@ export default async function ResultsPage({ params, searchParams }: Props) {
       <div className="flex flex-wrap gap-3">
         {matches.length > 0 && (
           <Button asChild>
-            <Link href={`/${locale}/results?${selectionQuery(selected, { seed: newSeed() })}`}>
+            <Link
+              href={`/${locale}/results?${selectionQuery(selected, {
+                seed: newSeed(),
+              })}`}
+            >
               {dict.results.moreIdeas}
             </Link>
           </Button>

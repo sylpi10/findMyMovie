@@ -31,15 +31,17 @@ export default async function QuizPage({ params, searchParams }: Props) {
   const { selected, next } = readSelection(questions, await searchParams);
 
   if (!next) {
-    redirect(`/${locale}/results?${selectionQuery(selected, { seed: newSeed() })}`);
+    redirect(
+      `/${locale}/results?${selectionQuery(selected, { seed: newSeed() })}`
+    );
   }
-
   const current = selected.length + 1;
   const total = questions.length;
-  const backHref =
-    selected.length > 0
-      ? `/${locale}/quiz?${selectionQuery(selected.slice(0, -1))}`
-      : `/${locale}`;
+  const isFirst = selected.length === 0;
+  const backHref = isFirst
+    ? `/${locale}`
+    : `/${locale}/quiz?${selectionQuery(selected.slice(0, -1))}`;
+  const backLabel = isFirst ? dict.quiz.home : dict.quiz.back;
 
   return (
     <section className="space-y-8">
@@ -60,7 +62,10 @@ export default async function QuizPage({ params, searchParams }: Props) {
         {next.answers.map((answer) => (
           <li key={answer.id}>
             <Link
-              href={`/${locale}/quiz?${selectionQuery([...selected, { question: next, answer }])}`}
+              href={`/${locale}/quiz?${selectionQuery([
+                ...selected,
+                { question: next, answer },
+              ])}`}
               className="hover:border-primary hover:bg-muted flex items-center gap-3 rounded-lg border p-4 text-lg transition-colors"
             >
               <span className="text-2xl" aria-hidden>
@@ -74,10 +79,13 @@ export default async function QuizPage({ params, searchParams }: Props) {
 
       <div className="flex gap-4 text-sm">
         <Link href={backHref} className="text-muted-foreground underline">
-          ← {dict.quiz.back}
+          ← {backLabel}
         </Link>
         {selected.length > 0 && (
-          <Link href={`/${locale}/quiz`} className="text-muted-foreground underline">
+          <Link
+            href={`/${locale}/quiz`}
+            className="text-muted-foreground underline"
+          >
             {dict.quiz.restart}
           </Link>
         )}

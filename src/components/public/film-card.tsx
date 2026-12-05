@@ -28,7 +28,7 @@ export function FilmCard({ match, localized, locale, dict }: FilmCardProps) {
           width={120}
           height={180}
           unoptimized
-          className="h-[180px] w-[120px] shrink-0 rounded object-cover"
+          className="h-[180px] w-[120px] shrink-0 rounded object-cover shadow-2xl"
         />
       ) : (
         <div className="bg-muted flex h-[180px] w-[120px] shrink-0 items-center justify-center rounded">
@@ -41,7 +41,9 @@ export function FilmCard({ match, localized, locale, dict }: FilmCardProps) {
         <p className="text-muted-foreground text-sm">
           {[
             film.year,
-            film.runtime != null ? formatRuntime(film.runtime) : dict.results.unknownRuntime,
+            film.runtime != null
+              ? formatRuntime(film.runtime)
+              : dict.results.unknownRuntime,
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -53,7 +55,10 @@ export function FilmCard({ match, localized, locale, dict }: FilmCardProps) {
           <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
             <span className="text-muted-foreground">{dict.results.why} :</span>
             {matched.map((answer) => (
-              <span key={answer.id} className="bg-muted rounded-full px-2.5 py-0.5">
+              <span
+                key={answer.id}
+                className="bg-muted rounded-full px-2.5 py-0.5"
+              >
                 {answer.icon} {label(answer, locale)}
               </span>
             ))}

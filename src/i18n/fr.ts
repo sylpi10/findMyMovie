@@ -11,6 +11,7 @@ export const fr = {
     start: "Trouver mon film",
   },
   quiz: {
+    home: "Accueil",
     step: "Question {current} sur {total}",
     back: "Question précédente",
     restart: "Recommencer",
